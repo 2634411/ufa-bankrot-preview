@@ -24,3 +24,23 @@ if(miniForm)miniForm.addEventListener('submit',event=>{
  const list=document.createElement('ul');questions.forEach(text=>{const li=document.createElement('li');li.textContent=text;list.append(li)});result.append(list);
  const note=document.createElement('p');note.textContent='Подготовьте сведения о долгах, доходах и имуществе. Эти ответы не определяют право на банкротство.';result.append(note);result.hidden=false;
 });
+
+// A blank input is different from a reported zero payment.
+const currentMonthly=document.querySelector('#current-monthly');
+const currentPeriod=document.querySelector('#current-period');
+function updateCurrentPayments(){
+ const raw=currentMonthly.value.trim();
+ const payment=Number(raw);
+ const invalid=raw!==''&&(!Number.isFinite(payment)||payment<0||payment>10000000||!Number.isInteger(payment));
+ const empty=raw===''&&!currentMonthly.validity.badInput;
+ const bad=invalid||currentMonthly.validity.badInput;
+ document.querySelector('#current-error').hidden=!bad;
+ currentMonthly.setAttribute('aria-invalid',String(bad));
+ document.querySelector('#current-period-label').textContent='За '+currentPeriod.options[currentPeriod.selectedIndex].textContent.toLowerCase()+' вы заплатите';
+ document.querySelector('#current-total').textContent=bad?'Проверьте сумму':empty?'Введите платеж':new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(payment*Number(currentPeriod.value))+' ₽';
+}
+currentMonthly.addEventListener('input',updateCurrentPayments);
+currentPeriod.addEventListener('change',updateCurrentPayments);
+updateCurrentPayments();
+document.querySelectorAll('a[href="#mini-check"]').forEach(link=>link.addEventListener('click',()=>{document.querySelector('#mini-check').open=true;}));
+if(location.hash==='#mini-check')document.querySelector('#mini-check').open=true;
